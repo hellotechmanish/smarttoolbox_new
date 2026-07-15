@@ -1,106 +1,105 @@
-// src/pages/api/remove-silence.ts
-import { NextApiRequest, NextApiResponse } from "next";
-import formidable from "formidable";
+// src/app/api/candidate/video/remove-silence/route.ts
+import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { spawn } from "child_process";
 import os from "os";
 import { v4 as uuidv4 } from "uuid";
 
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
-
 const TMP_DIR = path.join(os.tmpdir(), "smarttoolbox");
-
 if (!fs.existsSync(TMP_DIR)) fs.mkdirSync(TMP_DIR, { recursive: true });
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
-  if (req.method !== "POST") {
-    res.status(405).end("Method Not Allowed");
-    return;
-  }
+export async function POST(req: NextRequest) {
+  let inputPath: string | null = null;
+  let outputPath: string | null = null;
 
-  const form = new formidable.IncomingForm({
-    multiples: false,
-    uploadDir: TMP_DIR,
-    keepExtensions: true,
-  });
+  try {
+    // 1. Parse standard Web FormData instead of using formidable
+    const formData = await req.formData();
+    const file = formData.get("video") as File | null;
 
-  form.parse(req, async (err, fields, files) => {
-    if (err) {
-      console.error("formidable error:", err);
-      res.status(500).send("Upload error");
-      return;
-    }
-
-    const file = (files as any).video;
     if (!file) {
-      res.status(400).send("No video uploaded (field name must be 'video').");
-      return;
+      return new NextResponse(
+        "No video uploaded (field name must be 'video').",
+        { status: 400 },
+      );
     }
 
-    const inputPath = file.path;
+    // 2. Setup temporary paths
+    const extension = path.extname(file.name) || ".mp4";
+    const inName = `input-${uuidv4()}${extension}`;
     const outName = `nosilence-${uuidv4()}.mp4`;
-    const outputPath = path.join(TMP_DIR, outName);
 
-    try {
-      // Call the Python script that runs ffmpeg
-      // Make sure `python3` or `python` is available in PATH
-      await runPythonRemoveSilence(inputPath, outputPath);
+    inputPath = path.join(TMP_DIR, inName);
+    outputPath = path.join(TMP_DIR, outName);
 
-      // stream back the file
-      res.setHeader("Content-Type", "video/mp4");
-      res.setHeader("Content-Disposition", `attachment; filename="${outName}"`);
+    // 3. Write the incoming file stream to the temp disk location
+    const buffer = Buffer.from(await file.arrayBuffer());
+    await fs.promises.writeFile(inputPath, buffer);
 
-      const stream = fs.createReadStream(outputPath);
-      stream.pipe(res);
+    // 4. Call your Python script child process
+    await runPythonRemoveSilence(inputPath, outputPath);
 
-      stream.on("close", () => {
-        // cleanup
-        safeUnlink(inputPath);
-        safeUnlink(outputPath);
-      });
+    // 5. Create a readable stream from the processed video file
+    const fileStream = fs.createReadStream(outputPath);
 
-      stream.on("error", (sErr) => {
-        console.error("stream error:", sErr);
-        safeUnlink(inputPath);
-        safeUnlink(outputPath);
-      });
-    } catch (pyErr) {
-      console.error("processing error:", pyErr);
-      safeUnlink(inputPath);
-      safeUnlink(outputPath);
-      res.status(500).send(String(pyErr));
-    }
-  });
+    // Convert Node.js ReadStream to a Web ReadableStream
+    const webStream = new ReadableStream({
+      start(controller) {
+        fileStream.on("data", (chunk) => controller.enqueue(chunk));
+        fileStream.on("end", () => {
+          controller.close();
+          // Cleanup files on successful stream completion
+          if (inputPath) safeUnlink(inputPath);
+          if (outputPath) safeUnlink(outputPath);
+        });
+        fileStream.on("error", (err) => {
+          controller.error(err);
+          if (inputPath) safeUnlink(inputPath);
+          if (outputPath) safeUnlink(outputPath);
+        });
+      },
+      cancel() {
+        fileStream.destroy();
+        if (inputPath) safeUnlink(inputPath);
+        if (outputPath) safeUnlink(outputPath);
+      },
+    });
+
+    // 6. Return the video stream response with correct headers
+    return new NextResponse(webStream, {
+      status: 200,
+      headers: {
+        "Content-Type": "video/mp4",
+        "Content-Disposition": `attachment; filename="${outName}"`,
+      },
+    });
+  } catch (error) {
+    console.error("Processing error:", error);
+    if (inputPath) safeUnlink(inputPath);
+    if (outputPath) safeUnlink(outputPath);
+    return new NextResponse(String(error), { status: 500 });
+  }
 }
 
 function runPythonRemoveSilence(
   inputPath: string,
-  outputPath: string
+  outputPath: string,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    // try python3, fallback to python
     const pyCmd = process.env.PYTHON_CMD || "python3";
-
     const scriptPath = path.join(process.cwd(), "scripts", "remove_silence.py");
+
     if (!fs.existsSync(scriptPath)) {
       reject(
         new Error(
-          "Python script not found at scripts/remove_silence.py. Add it to your project."
-        )
+          "Python script not found at scripts/remove_silence.py. Add it to your project.",
+        ),
       );
       return;
     }
 
     const args = [scriptPath, inputPath, outputPath];
-
     const child = spawn(pyCmd, args, { stdio: "inherit" });
 
     child.on("error", (err) => {
@@ -120,7 +119,8 @@ function runPythonRemoveSilence(
 function safeUnlink(p?: string) {
   try {
     if (p && fs.existsSync(p)) fs.unlinkSync(p);
-  } catch (e) {
+  } catch (error: unknown) {
     /* ignore */
+    console.error("Error occurred while unlinking file:", error);
   }
 }
