@@ -62,11 +62,11 @@ const navItems: NavItem[] = [
     icon: <VideoIcon />,
     name: "VIDEO",
     subItems: [
-      // { name: "Compress", path: "/candidate/video/compress", pro: false },
-      // { name: "Convert", path: "/candidate/video/convert", pro: false },
+      { name: "Compress", path: "/candidate/video/compress", pro: false },
+      { name: "Convert", path: "/candidate/video/convert", pro: false },
+      { name: "Extract Audio", path: "/candidate/video/to-audio", pro: true },
       // { name: "Cut / Trim", path: "/candidate/video/cut", pro: false },
-      // { name: "Extract Audio", path: "/candidate/video/to-audio", pro: true },
-      { name: "Remove silence", path: "/candidate/video/silence", pro: true },
+      // { name: "Remove silence", path: "/candidate/video/silence", pro: true },
     ],
   },
 
@@ -219,7 +219,7 @@ const AppSidebar: React.FC = () => {
 
   const renderMenuItems = (
     navItems: NavItem[],
-    menuType: "main" | "support" | "others"
+    menuType: "main" | "support" | "others",
   ) => (
     <ul className="flex flex-col gap-4">
       {navItems.map((nav, index) => (
@@ -348,7 +348,7 @@ const AppSidebar: React.FC = () => {
     index: number;
   } | null>(null);
   const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
-    {}
+    {},
   );
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -364,8 +364,8 @@ const AppSidebar: React.FC = () => {
         menuType === "main"
           ? navItems
           : menuType === "support"
-          ? supportItems
-          : othersItems;
+            ? supportItems
+            : othersItems;
       items.forEach((nav, index) => {
         if (nav.subItems) {
           nav.subItems.forEach((subItem) => {
@@ -402,7 +402,7 @@ const AppSidebar: React.FC = () => {
 
   const handleSubmenuToggle = (
     index: number,
-    menuType: "main" | "support" | "others"
+    menuType: "main" | "support" | "others",
   ) => {
     setOpenSubmenu((prevOpenSubmenu) => {
       if (
@@ -423,8 +423,8 @@ const AppSidebar: React.FC = () => {
           isExpanded || isMobileOpen
             ? "w-[290px]"
             : isHovered
-            ? "w-[290px]"
-            : "w-[90px]"
+              ? "w-[290px]"
+              : "w-[90px]"
         }
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0`}
