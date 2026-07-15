@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState } from "react";
 
 interface ImageTool {
@@ -95,7 +96,7 @@ export default function ImageResizePage() {
           setLoading(false);
         },
         originalFile.type,
-        0.95
+        0.95,
       );
     };
     img.src = originalPreview;
@@ -267,9 +268,12 @@ export default function ImageResizePage() {
                             </p>
                           )}
                         </div>
-                        <img
+                        <NextImage
                           src={originalPreview}
                           alt="Original"
+                          width={800}
+                          height={600}
+                          unoptimized
                           className="w-full h-48 object-cover"
                         />
                       </div>
@@ -285,9 +289,12 @@ export default function ImageResizePage() {
                             {width} × {height}px
                           </p>
                         </div>
-                        <img
+                        <NextImage
                           src={resizedPreview}
                           alt="Resized"
+                          width={800}
+                          height={600}
+                          unoptimized
                           className="w-full h-48 object-cover"
                         />
                       </div>
@@ -336,7 +343,8 @@ export default function ImageResizePage() {
           <div className="bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl p-6 text-white shadow-xl">
             <h3 className="font-bold text-lg mb-2">💡 Pro Tip</h3>
             <p className="text-sm opacity-90">
-              Enable "Lock ratio" to maintain image proportions while resizing!
+              Enable &quot;Lock ratio&quot; to maintain image proportions while
+              resizing!
             </p>
           </div>
         </div>

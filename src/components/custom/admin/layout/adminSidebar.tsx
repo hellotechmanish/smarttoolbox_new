@@ -1,10 +1,10 @@
 "use client";
 import React, { useEffect, useRef, useCallback, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+// import Image from "next/image";
 import { usePathname } from "next/navigation";
 
-import SidebarWidget from "./SidebarWidget";
+// import SidebarWidget from "./SidebarWidget";
 import { useSidebar } from "@/context/SidebarContext";
 import { BoxCubeIcon, ChatIcon, ChevronDownIcon, DocsIcon, GridIcon, HorizontaLDots, MailIcon, PieChartIcon, PlugInIcon } from "@/icons";
 

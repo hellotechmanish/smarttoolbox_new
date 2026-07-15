@@ -1,15 +1,12 @@
 "use client";
 import React, { useEffect, useRef, useCallback, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   BoxCubeIcon,
-  CalenderIcon,
   ChatIcon,
   ChevronDownIcon,
   DocsIcon,
-  FileIcon,
   GridIcon,
   HorizontaLDots,
   MailIcon,
@@ -17,9 +14,8 @@ import {
   PlugInIcon,
   VideoIcon,
 } from "@/icons";
-import { Music, QrCode, SquareScissors, TextIcon } from "lucide-react";
 
-import SidebarWidget from "./SidebarWidget";
+// import SidebarWidget from "./SidebarWidget";
 import { useSidebar } from "@/context/SidebarContext";
 
 type NavItem = {

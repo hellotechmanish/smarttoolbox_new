@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
 
 export default function RemoveSilencePage() {
@@ -72,8 +72,9 @@ export default function RemoveSilencePage() {
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       setDownloadUrl(url);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err:unknown
+    ) {
+      setError((err as Error).message);
     } finally {
       setProcessing(false);
     }

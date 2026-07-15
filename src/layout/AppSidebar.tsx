@@ -1,27 +1,27 @@
 "use client";
 import React, { useEffect, useRef, useCallback, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+// import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import {
   BoxCubeIcon,
-  CalenderIcon,
+  // CalenderIcon,
   ChatIcon,
   ChevronDownIcon,
   DocsIcon,
   GridIcon,
   HorizontaLDots,
-  ListIcon,
+  // ListIcon,
   MailIcon,
-  PageIcon,
+  // PageIcon,
   PieChartIcon,
   PlugInIcon,
-  TableIcon,
-  TaskIcon,
-  UserCircleIcon,
+  // TableIcon,
+  // TaskIcon,
+  // UserCircleIcon,
 } from "../icons/index";
-import SidebarWidget from "./SidebarWidget";
+// import SidebarWidget from "./SidebarWidget";
 
 type NavItem = {
   name: string;
@@ -36,7 +36,7 @@ const navItems: NavItem[] = [
     name: "IMAGE",
     subItems: [
       { name: "Compress", path: "/image/compress", pro: false },
-      { name: "Incress", path: "/image/increase", pro: true },
+      { name: "Increase", path: "/image/increase", pro: true },
       // { name: "Marketing", path: "/marketing", pro: true },
       // { name: "CRM", path: "/crm", pro: true },
       // { name: "Stocks", path: "/stocks", new: true, pro: true },

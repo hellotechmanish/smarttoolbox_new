@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState } from "react";
 
 interface ImageTool {
@@ -52,7 +53,7 @@ export default function ImageConvertPage() {
     if (!file || !previewUrl) return;
     setIsConverting(true);
 
-    const img = new Image();
+    const img = document.createElement("img");
     img.src = previewUrl;
 
     img.onload = () => {
@@ -160,9 +161,12 @@ export default function ImageConvertPage() {
                           </h3>
                         </div>
                         <div className="flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4 h-[calc(100%-40px)]">
-                          <img
+                          <NextImage
                             src={previewUrl || ""}
                             alt="Preview"
+                            width={800}
+                            height={600}
+                            unoptimized
                             className="max-w-full max-h-full object-contain rounded"
                           />
                         </div>
@@ -184,8 +188,8 @@ export default function ImageConvertPage() {
                                 outputFormat === format.value
                                   ? "bg-orange-500 text-white shadow-md"
                                   : format.value === currentFormat
-                                  ? "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
-                                  : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                                    ? "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
+                                    : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
                               }`}
                             >
                               {format.label}
@@ -220,9 +224,12 @@ export default function ImageConvertPage() {
                         </h3>
                       </div>
                       <div className="flex items-center justify-center bg-gray-50 dark:bg-gray-900 h-[calc(100%-100px)]">
-                        <img
+                        <NextImage
                           src={previewUrl || ""}
                           alt="Original"
+                          width={800}
+                          height={600}
+                          unoptimized
                           className="max-w-full max-h-full object-contain"
                         />
                       </div>
@@ -235,9 +242,12 @@ export default function ImageConvertPage() {
                         </h3>
                       </div>
                       <div className="flex items-center justify-center bg-gray-50 dark:bg-gray-900 h-[calc(100%-100px)]">
-                        <img
-                          src={convertedUrl}
+                        <NextImage
+                          src={convertedUrl || ""}
                           alt="Converted"
+                          width={800}
+                          height={600}
+                          unoptimized
                           className="max-w-full max-h-full object-contain"
                         />
                       </div>
