@@ -66,8 +66,8 @@ export default function VideoConvertPage() {
       setConvertedVideoSrc(downloadUrl);
 
       setProgress(100);
-    } catch (err: any) {
-      setError(err.message || "An error occurred during video conversion.");
+    } catch (err: unknown) {
+      setError((err as Error).message || "An error occurred during video conversion.");
     } finally {
       setIsConverting(false);
     }

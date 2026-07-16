@@ -64,8 +64,8 @@ export default function VideoCompressPage() {
       setCompressedVideoSrc(downloadUrl);
 
       setProgress(100);
-    } catch (err: any) {
-      setError(err.message || "An error occurred during network transit.");
+    } catch (err: unknown) {
+      setError((err as Error).message || "An error occurred during network transit.");
     } finally {
       setIsCompressing(false);
     }

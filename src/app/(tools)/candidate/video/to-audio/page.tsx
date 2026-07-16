@@ -38,8 +38,8 @@ export default function AudioExtractPage() {
 
       const blob = await response.blob();
       setAudioSrc(URL.createObjectURL(blob));
-    } catch (err: any) {
-      setError(err.message || "An error occurred.");
+    } catch (err: unknown) {
+      setError((err as Error).message || "An error occurred.");
     } finally {
       setIsExtracting(false);
     }
