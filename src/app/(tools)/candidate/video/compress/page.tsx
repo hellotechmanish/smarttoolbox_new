@@ -1,5 +1,6 @@
 "use client";
 
+import { VIDEO_API } from "@/config/api";
 import React, { useState } from "react";
 
 export default function VideoCompressPage() {
@@ -43,8 +44,8 @@ export default function VideoCompressPage() {
     try {
       setProgress(40);
 
-      // CALL PYTHON API: Directly targeting your running Uvicorn/FastAPI local process port
-      const response = await fetch("http://127.0.0.1:8000/api/video/compress", {
+      // CALL PYTHON API: Targeting your running Uvicorn/FastAPI process dynamically based on environment
+      const response = await fetch(VIDEO_API.COMPRESS, {
         method: "POST",
         body: formData,
         // Headers are handled automatically by the browser for FormData streams
@@ -65,7 +66,9 @@ export default function VideoCompressPage() {
 
       setProgress(100);
     } catch (err: unknown) {
-      setError((err as Error).message || "An error occurred during network transit.");
+      setError(
+        (err as Error).message || "An error occurred during network transit.",
+      );
     } finally {
       setIsCompressing(false);
     }

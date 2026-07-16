@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { VIDEO_API } from "@/config/api";
 
 export default function ImageCompressPage() {
   const [originalFile, setOriginalFile] = useState<File | null>(null);
@@ -62,7 +63,7 @@ export default function ImageCompressPage() {
     formData.append("file", originalFile);
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/compress", {
+      const res = await fetch(VIDEO_API.COMPRESS, {
         method: "POST",
         body: formData,
       });

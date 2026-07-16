@@ -1,5 +1,6 @@
 "use client";
 
+import { VIDEO_API } from "@/config/api";
 import React, { useState } from "react";
 
 const AVAILABLE_FORMATS = ["mp4", "mkv", "avi", "webm"];
@@ -47,11 +48,13 @@ export default function VideoConvertPage() {
     try {
       setProgress(50);
 
-      const response = await fetch("http://127.0.0.1:8000/api/video/convert", {
+      // CALL PYTHON API: Targeting your running Uvicorn/FastAPI process dynamically based on environment
+      const response = await fetch(VIDEO_API.CONVERT, {
         method: "POST",
         body: formData,
+        // Headers are handled automatically by the browser for FormData streams
       });
-
+      
       setProgress(80);
 
       if (!response.ok) {
@@ -67,7 +70,9 @@ export default function VideoConvertPage() {
 
       setProgress(100);
     } catch (err: unknown) {
-      setError((err as Error).message || "An error occurred during video conversion.");
+      setError(
+        (err as Error).message || "An error occurred during video conversion.",
+      );
     } finally {
       setIsConverting(false);
     }

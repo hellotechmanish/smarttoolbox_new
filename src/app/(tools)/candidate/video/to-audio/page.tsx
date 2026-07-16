@@ -1,5 +1,6 @@
 "use client";
 
+import { VIDEO_API } from "@/config/api";
 import React, { useState } from "react";
 
 export default function AudioExtractPage() {
@@ -29,9 +30,11 @@ export default function AudioExtractPage() {
     formData.append("file", selectedFile);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/video/to-audio", {
+      // CALL PYTHON API: Targeting your running Uvicorn/FastAPI process dynamically based on environment
+      const response = await fetch(VIDEO_API.AUDIO, {
         method: "POST",
         body: formData,
+        // Headers are handled automatically by the browser for FormData streams
       });
 
       if (!response.ok) throw new Error("Failed to extract audio from video.");
