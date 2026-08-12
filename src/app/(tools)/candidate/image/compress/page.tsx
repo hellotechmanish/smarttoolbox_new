@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { VIDEO_API } from "@/config/api";
+// ✅ 1. Import IMAGE_API instead of VIDEO_API
+import { IMAGE_API } from "@/config/api";
 
 export default function ImageCompressPage() {
   const [originalFile, setOriginalFile] = useState<File | null>(null);
@@ -10,14 +11,23 @@ export default function ImageCompressPage() {
   const [compressionLevel, setCompressionLevel] = useState<number>(80);
   const [loading, setLoading] = useState<boolean>(false);
   const [originalPreview, setOriginalPreview] = useState<string | null>(null);
-  const [compressedPreview, setCompressedPreview] = useState<string | null>(
-    null,
-  );
+  const [compressedPreview, setCompressedPreview] = useState<string | null>(null);
 
-  // handle file select
+  // Cleanup Object URLs to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      if (originalPreview) URL.revokeObjectURL(originalPreview);
+      if (compressedPreview) URL.revokeObjectURL(compressedPreview);
+    };
+  }, [originalPreview, compressedPreview]);
+
+  // Handle file select
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (originalPreview) URL.revokeObjectURL(originalPreview);
+      if (compressedPreview) URL.revokeObjectURL(compressedPreview);
+
       setOriginalFile(file);
       setOriginalPreview(URL.createObjectURL(file));
       setCompressedFile(null);
@@ -25,35 +35,7 @@ export default function ImageCompressPage() {
     }
   };
 
-  // handle compress (calls backend API)
-  // const handleCompress = async () => {
-  //   if (!originalFile) return;
-  //   setLoading(true);
-
-  //   const formData = new FormData();
-  //   formData.append("file", originalFile);
-  //   formData.append("quality", compressionLevel.toString());
-
-  //   try {
-  //     const res = await fetch("/api/candidate/image/compress", {
-  //       method: "POST",
-  //       body: formData,
-  //     });
-
-  //     if (!res.ok) throw new Error("Compression failed");
-
-  //     // get compressed image blob
-  //     const blob = await res.blob();
-  //     setCompressedFile(blob);
-  //     setCompressedPreview(URL.createObjectURL(blob));
-  //   } catch (err) {
-  //     console.error("Error:", err);
-  //     alert("Failed to compress image");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
+  // Handle compress API call
   const handleCompress = async () => {
     if (!originalFile) return;
 
@@ -61,9 +43,12 @@ export default function ImageCompressPage() {
 
     const formData = new FormData();
     formData.append("file", originalFile);
+    // ✅ 2. Send quality parameter to the backend
+    formData.append("quality", compressionLevel.toString());
 
     try {
-      const res = await fetch(VIDEO_API.COMPRESS, {
+      // ✅ 3. Route request to IMAGE_API.COMPRESS
+      const res = await fetch(IMAGE_API.COMPRESS, {
         method: "POST",
         body: formData,
       });
@@ -73,27 +58,35 @@ export default function ImageCompressPage() {
       }
 
       const blob = await res.blob();
+      const previewUrl = URL.createObjectURL(blob);
+
+      if (compressedPreview) URL.revokeObjectURL(compressedPreview);
 
       setCompressedFile(blob);
-      setCompressedPreview(URL.createObjectURL(blob));
+      setCompressedPreview(previewUrl);
     } catch (err) {
       console.error("Compression error:", err);
-      // alert(err instanceof Error ? err.message : String(err));
+      alert(err instanceof Error ? err.message : "Failed to compress image");
     } finally {
       setLoading(false);
     }
   };
 
-  // download compressed image
+  // Download compressed image
   const handleDownload = () => {
-    if (!compressedFile || !originalFile) return;
+    if (!compressedFile || !originalFile || !compressedPreview) return;
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(compressedFile);
+    link.href = compressedPreview;
     link.download = `compressed_${originalFile.name}`;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
   };
 
   const handleReset = () => {
+    if (originalPreview) URL.revokeObjectURL(originalPreview);
+    if (compressedPreview) URL.revokeObjectURL(compressedPreview);
+
     setOriginalFile(null);
     setOriginalPreview(null);
     setCompressedFile(null);
@@ -135,7 +128,7 @@ export default function ImageCompressPage() {
               </div>
               <button
                 onClick={handleReset}
-                className="px-3 py-2 text-sm bg-red-100 text-red-600 rounded-lg"
+                className="px-3 py-2 text-sm bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition"
               >
                 ✕ Remove
               </button>
@@ -145,7 +138,7 @@ export default function ImageCompressPage() {
             <div className="mb-6">
               <div className="flex justify-between mb-2">
                 <span className="text-gray-700 dark:text-gray-300">
-                  Compression Level
+                  Compression Quality
                 </span>
                 <span className="font-semibold text-blue-600">
                   {compressionLevel}%
@@ -158,14 +151,14 @@ export default function ImageCompressPage() {
                 step={10}
                 value={compressionLevel}
                 onChange={(e) => setCompressionLevel(Number(e.target.value))}
-                className="w-full"
+                className="w-full cursor-pointer accent-blue-600"
               />
             </div>
 
             {!loading && !compressedFile && (
               <button
                 onClick={handleCompress}
-                className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-600 hover:to-indigo-700"
+                className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-600 hover:to-indigo-700 transition"
               >
                 Compress Image
               </button>
@@ -174,7 +167,7 @@ export default function ImageCompressPage() {
             {loading && (
               <div className="flex items-center justify-center py-6">
                 <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
-                <span className="ml-3 text-blue-600">Compressing...</span>
+                <span className="ml-3 text-blue-600 font-medium">Compressing...</span>
               </div>
             )}
 
@@ -188,10 +181,11 @@ export default function ImageCompressPage() {
                     </h3>
                     <Image
                       src={originalPreview}
-                      alt="Original"
+                      alt="Original image"
                       width={400}
                       height={400}
-                      className="rounded-xl border"
+                      unoptimized
+                      className="rounded-xl border border-gray-200 dark:border-gray-700 object-contain w-full h-auto"
                     />
                   </div>
                 )}
@@ -202,15 +196,12 @@ export default function ImageCompressPage() {
                       Compressed
                     </h3>
                     <Image
-                      src={
-                        compressedFile
-                          ? URL.createObjectURL(compressedFile)
-                          : "/images/placeholder.png"
-                      }
-                      alt="Compressed"
-                      className="rounded-xl border w-full h-auto"
+                      src={compressedPreview}
+                      alt="Compressed image"
                       width={400}
                       height={400}
+                      unoptimized
+                      className="rounded-xl border border-gray-200 dark:border-gray-700 object-contain w-full h-auto"
                     />
                   </div>
                 )}
@@ -220,7 +211,7 @@ export default function ImageCompressPage() {
             {compressedFile && (
               <button
                 onClick={handleDownload}
-                className="w-full mt-6 bg-green-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-600"
+                className="w-full mt-6 bg-green-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-600 transition"
               >
                 Download Compressed Image
               </button>
